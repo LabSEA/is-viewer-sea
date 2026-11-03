@@ -46,7 +46,7 @@ spec:
 
       containers:
         - name: viewer
-          image: joabfsl/is-viewer:world-multi-2d@sha256:62250ad872dd8521763482134fcb43d7e53721575138d85350ceaf9147a13167
+          image: joabfsl/is-viewer:world-multi-2d@sha256:a456bd5f89cbd641956787465bf38cd454a46a8207e0ef112d241b03f5f09568
 
           imagePullPolicy: IfNotPresent
 
