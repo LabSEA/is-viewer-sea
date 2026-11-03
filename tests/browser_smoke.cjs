@@ -60,6 +60,22 @@ const assert = require('node:assert/strict');
 
     await page.goto(base + '/Detector.World3D');
     await page.waitForFunction(() => scene.cameras.length === 7);
+    assert.equal(await page.locator('#world-menu').getAttribute('open'), null);
+    await page.locator('#world-menu summary').click();
+    assert.deepEqual(await page.locator('#camera-view option').evaluateAll(
+      options => options.map(option => option.value),
+    ), ['', '1', '2', '3', '4', '7', '8', '9']);
+    const freeView = await page.evaluate(() => ({ target: [...target], yaw, elevation, distance }));
+    await page.locator('#camera-view').selectOption('9');
+    const opticalPoint = await page.evaluate(() => {
+      const { position, forward } = perspective.view;
+      return project(position.map((value, axis) => value + forward[axis] * 5), cameraView());
+    });
+    assert(Number.isFinite(opticalPoint.x) && Number.isFinite(opticalPoint.y));
+    await page.locator('#camera-view').selectOption('');
+    assert.deepEqual(await page.evaluate(() => ({ target: [...target], yaw, elevation, distance })), freeView);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#world-menu').getAttribute('open'), null);
     const anonymousObjects = await page.evaluate(() => {
       const state = new window.AnnotationState();
       const chair = (id, x) => ({
@@ -93,6 +109,7 @@ const assert = require('node:assert/strict');
     const distanceBefore = await page.evaluate(() => distance);
     await page.mouse.wheel(0, 100);
     await page.waitForFunction(previous => distance > previous, distanceBefore);
+    await page.locator('#world-menu summary').click();
     await page.locator('#show-map').check();
     assert.equal(await page.evaluate(() => scene.visibleCameras().length), 7);
     assert.equal(await page.evaluate(() => scene.polygons.length), 4);

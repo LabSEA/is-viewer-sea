@@ -1,5 +1,6 @@
 """Importação de geometria: mundo Z-up e formatos NPZ de todas as câmeras."""
 
+import hashlib
 import json
 import struct
 import tempfile
@@ -30,7 +31,7 @@ class SceneTests(unittest.TestCase):
                     dist=np.zeros((1, 5)),
                     roi=np.array([0, 0, 1280, 720]),
                 )
-                camera = camera_pose(path, 6)
+                camera = camera_pose(path, 7)
                 np.testing.assert_allclose(camera["position"], center)
                 np.testing.assert_allclose(camera["forward"], rotation.T @ [0, 0, 1])
                 self.assertTrue(camera["map_only"])
@@ -56,14 +57,31 @@ class SceneTests(unittest.TestCase):
         scene = json.loads((WEB_DIRECTORY / "static/world3d-scene.json").read_text())
         self.assertEqual(scene["units"], "m")
         cameras = {row["id"]: row for row in scene["cameras"]}
-        self.assertEqual(set(cameras), {1, 2, 3, 4, 6, 7, 8})
+        self.assertEqual(set(cameras), {1, 2, 3, 4, 7, 8, 9})
         np.testing.assert_allclose(
             cameras[1]["position"], [2.7367904119, 3.6985051546, 2.8676400254]
         )
         self.assertEqual(
-            [i for i, row in cameras.items() if row["map_only"]], [6, 7, 8]
+            [i for i, row in cameras.items() if row["map_only"]], [7, 8, 9]
         )
         self.assertEqual([len(p) for p in scene["map"]["polygons"]], [146, 65, 71, 36])
+
+    def test_renumbered_calibrations_preserve_original_bytes(self):
+        directory = Path(__file__).resolve().parents[1] / "data/world3d/calibrations"
+        expected = {
+            7: "4bd05bf7625d1ba190ac6e7c92b6bdfc5ee3a8ca28a3cd27d8859e87ec279eea",
+            8: "b251d70fe125d45c7ed889aa14cdf318bef96ca00e873ba3eb769bd101fe1e1c",
+            9: "d60fd36515ed940a416ec48b497e97017e9a17bf8a600ae0dcb754e2e65b8ca5",
+        }
+        scene = json.loads((WEB_DIRECTORY / "static/world3d-scene.json").read_text())
+        for camera_id, digest in expected.items():
+            path = directory / f"calib_rt{camera_id}.npz"
+            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), digest)
+            self.assertEqual(
+                next(row for row in scene["cameras"] if row["id"] == camera_id),
+                camera_pose(path, camera_id),
+            )
+        self.assertFalse((directory / "calib_rt6.npz").exists())
 
     def test_glb_camera_model_matches_calibrated_world_after_axis_rotation(self):
         model = WEB_DIRECTORY / "static/models/labsea.glb"

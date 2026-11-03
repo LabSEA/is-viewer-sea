@@ -527,7 +527,7 @@
       "sha256": "7fb8509c0b2e397bd54b59aeca040b4414fca0617a0a0c76badff7a6f57d4cc0"
     },
     {
-      "id": 6,
+      "id": 7,
       "position": [
         16.325156776144905,
         -5.7586267995353575,
@@ -639,11 +639,11 @@
         }
       },
       "map_only": true,
-      "source": "calib_rt6.npz",
+      "source": "calib_rt7.npz",
       "sha256": "4bd05bf7625d1ba190ac6e7c92b6bdfc5ee3a8ca28a3cd27d8859e87ec279eea"
     },
     {
-      "id": 7,
+      "id": 8,
       "position": [
         13.409737512105668,
         27.85324731194265,
@@ -755,11 +755,11 @@
         }
       },
       "map_only": true,
-      "source": "calib_rt7.npz",
+      "source": "calib_rt8.npz",
       "sha256": "b251d70fe125d45c7ed889aa14cdf318bef96ca00e873ba3eb769bd101fe1e1c"
     },
     {
-      "id": 8,
+      "id": 9,
       "position": [
         9.084743305856914,
         43.40046517853128,
@@ -871,7 +871,7 @@
         }
       },
       "map_only": true,
-      "source": "calib_rt8.npz",
+      "source": "calib_rt9.npz",
       "sha256": "d60fd36515ed940a416ec48b497e97017e9a17bf8a600ae0dcb754e2e65b8ca5"
     }
   ],

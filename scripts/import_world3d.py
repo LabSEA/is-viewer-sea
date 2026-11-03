@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-CAMERA_IDS = (1, 2, 3, 4, 6, 7, 8)
+CAMERA_IDS = (1, 2, 3, 4, 7, 8, 9)
 
 
 def camera_pose(path: Path, camera_id: int) -> dict:
@@ -63,7 +63,7 @@ def camera_pose(path: Path, camera_id: int) -> dict:
             "image_size": image_size,
             "roi_size": roi_size,
         },
-        "map_only": camera_id in (6, 7, 8),
+        "map_only": camera_id in (7, 8, 9),
         "source": path.name,
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
     }

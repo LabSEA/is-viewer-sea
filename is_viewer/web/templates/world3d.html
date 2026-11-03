@@ -5,47 +5,54 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>World 3D — IS Viewer</title>
     <link href="/static/world3d.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/world3d-menu.css" />
   </head>
   <body>
-    <header>
-      <a class="calibration-link" href="/calib">Calibração das câmeras</a>
-      <a class="calibration-link" href="$synthetic_url">Abrir LabSEA sintético</a>
-      <form id="topic-form">
-        <label for="world-topic">World 3D</label>
-        <input
-          id="world-topic"
-          value="$topic"
-          placeholder="MeuServico.World3D"
-          required
-        />
-        <button type="submit">Abrir tópico</button>
-      </form>
-      <div class="view-options">
-        <label class="axis-x">
-          <input checked data-axis="x" type="checkbox" />
-          X
+    <details id="world-menu">
+      <summary>Opções 3D</summary>
+      <header>
+        <a class="calibration-link" href="/calib">Calibração das câmeras</a>
+        <a class="calibration-link" href="$synthetic_url">Abrir LabSEA sintético</a>
+        <label class="camera-view-control" for="camera-view">
+          Visão da câmera
+          <select id="camera-view"><option value="">Navegação livre</option></select>
         </label>
-        <label class="axis-y">
-          <input checked data-axis="y" type="checkbox" />
-          Y
-        </label>
-        <label class="axis-z">
-          <input checked data-axis="z" type="checkbox" />
-          Z
-        </label>
-        <label>
-          <input id="show-map" type="checkbox" />
-          Mapa + câmeras 6–8
-        </label>
-        <button id="fit-scene" type="button">Enquadrar</button>
-      </div>
-      <p>Esquerdo: girar · Botão central pressionado: deslocar · Roda: zoom</p>
-      <output id="world-status" aria-live="polite">
-        Aguardando anotações…
-      </output>
-      <output id="scene-status" aria-live="polite"></output>
-    </header>
+        <form id="topic-form">
+          <label for="world-topic">World 3D</label>
+          <input
+            id="world-topic"
+            value="$topic"
+            placeholder="MeuServico.World3D"
+            required
+          />
+          <button type="submit">Abrir tópico</button>
+        </form>
+        <div class="view-options">
+          <label class="axis-x">
+            <input checked data-axis="x" type="checkbox" />
+            X
+          </label>
+          <label class="axis-y">
+            <input checked data-axis="y" type="checkbox" />
+            Y
+          </label>
+          <label class="axis-z">
+            <input checked data-axis="z" type="checkbox" />
+            Z
+          </label>
+          <label>
+            <input id="show-map" type="checkbox" />
+            Mapa + câmeras 7–9
+          </label>
+          <button id="fit-scene" type="button">Enquadrar</button>
+        </div>
+        <p>Esquerdo: girar · Botão central pressionado: deslocar · Roda: zoom</p>
+        <output id="world-status" aria-live="polite"></output>
+        <output id="scene-status" aria-live="polite"></output>
+      </header>
+    </details>
     <canvas data-source="$source"></canvas>
+    <script defer src="/static/camera-perspective.js"></script>
     <script defer src="/static/world3d-scene.js"></script>
     <script defer src="/static/skeleton-links.js"></script>
     <script defer src="/static/annotation-state.js"></script>

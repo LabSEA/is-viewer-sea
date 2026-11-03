@@ -1,15 +1,15 @@
 const page = document.body;
 const overview = page.dataset.overview === "true";
 const selectedId = page.dataset.camera ? Number(page.dataset.camera) : null;
-const cameraIds = [1, 2, 3, 4, 6, 7, 8];
+const cameraIds = [1, 2, 3, 4, 7, 8, 9];
 const colors = new Map([
   [1, "#087da1"],
   [2, "#438b5c"],
   [3, "#7457a6"],
   [4, "#c28a21"],
-  [6, "#cf6335"],
-  [7, "#b04a64"],
-  [8, "#586b7c"],
+  [7, "#cf6335"],
+  [8, "#b04a64"],
+  [9, "#586b7c"],
 ]);
 const table = document.querySelector("#camera-table");
 const map = document.querySelector("#calibration-map");
@@ -264,7 +264,7 @@ async function initialize() {
   const response = await fetch("/static/world3d-scene.json");
   if (!response.ok) throw Error(`HTTP ${response.status}`);
   scene = await response.json();
-  toggle.checked = Boolean(selectedId && selectedId >= 6);
+  toggle.checked = Boolean(selectedId && selectedId >= 7);
   for (const camera of scene.cameras) {
     const option = document.createElement("option");
     option.value = camera.id;

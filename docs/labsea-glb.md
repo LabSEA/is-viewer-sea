@@ -2,7 +2,7 @@
 
 A visualização opcional está em `/world3d-sintetico/`. Ela usa o mesmo tópico
 padrão de `/world3d/`, `SkeletonDetector.3D.Annotations`. Para outro tópico de
-`ObjectAnnotations`, abra `/world3d-sintetico/Meu.Topico` ou use o campo no topo.
+`ObjectAnnotations`, abra `/world3d-sintetico/Meu.Topico` ou use **Opções 3D**.
 Há links entre as duas visualizações e para a página de calibração.
 
 ## Como usar
@@ -12,8 +12,16 @@ Há links entre as duas visualizações e para a página de calibração.
 3. Arraste com o botão esquerdo para girar, com o botão central para deslocar e
    use a roda para aproximar ou afastar. **Enquadrar** ajusta a vista às camadas
    visíveis.
-4. Marque as camadas desejadas: laboratório, paredes e teto, cadeiras, eixos e
-   grade, câmeras 1–4, mapa, câmeras 6–8 e esqueletos.
+4. Abra **Opções 3D** e marque as camadas desejadas: laboratório, paredes e teto, cadeiras, eixos e
+   grade, câmeras 1–4, mapa, câmeras 7–9 e esqueletos.
+5. Em **Visão da câmera**, escolha uma câmera calibrada para olhar a cena pela
+   perspectiva dela. **Navegação livre** restaura a vista anterior; **Enquadrar**
+   volta à navegação livre e ajusta a cena. O menu fecha por Escape ou clique fora.
+
+A visão calibrada usa as extrínsecas e `nK`, sem distorção de lente, mantendo a
+proporção da imagem. Não exibe vídeo real nem acompanha PTZ. A navegação manual
+fica desativada enquanto uma câmera estiver selecionada. O painel não apresenta
+contagem de objetos nem horário de leitura.
 
 Esconder **Paredes e teto** oculta os nós `Parede_*`, `Tile_*` e `Ceiling_*` do
 GLB para facilitar a inspeção do interior. Os rótulos das câmeras levam a

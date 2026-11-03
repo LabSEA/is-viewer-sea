@@ -40,7 +40,7 @@ def image_size(camera: dict) -> tuple[int, int]:
     recorded = camera["intrinsics"]["image_size"]
     if recorded:
         return recorded["width"], recorded["height"]
-    # Os NPZ das câmeras 6–8 guardam ROI, mas não o tamanho da imagem original.
+    # Os NPZ das câmeras 7–9 guardam ROI, mas não o tamanho da imagem original.
     return DEFAULT_IMAGE_SIZE
 
 

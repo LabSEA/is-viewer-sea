@@ -56,7 +56,7 @@ IS_URI='amqp://usuario:senha@rabbitmq:5672/vhost' uv run server.py
 | `/camera/1` | Câmera individual, correção da lente, projeção 3D e PTZ quando disponível |
 | `/camera/CameraGateway.1.Frame` | A mesma página usando o tópico completo |
 | `/calib` | Visão geral das posições e direções; selecione uma câmera para abrir os parâmetros |
-| `/calib/1` | Parâmetros da câmera 1; os IDs 1–4 e 6–8 estão disponíveis |
+| `/calib/1` | Parâmetros da câmera 1; os IDs 1–4 e 7–9 estão disponíveis |
 | `/stream/CameraGateway.1.Frame` | Stream MJPEG direto |
 | `/stream/CameraGateway.1.Frame?undistort=1` | MJPEG corrigido pela calibração da câmera 1 |
 | `/projection2d/1/SkeletonDetector.1.Detection` | Anotações 2D em pixels originais e corrigidos, em JSON por linha |
@@ -193,7 +193,13 @@ Essa seleção ainda precisa de `is-wire-sea` e `is-msgs-sea`. Consulte
 
 O painel PTZ tem **HOME (0, 0, 0)** e leitura da posição atual. O World3D aceita
 URLs como `/MeuServico.World3D`, navegação pelo botão central, marcadores das
-câmeras 1–4 e a opção de mapa com câmeras 6–8.
+câmeras 1–4 e a opção de mapa com câmeras 7–9.
+
+Nos dois visualizadores, **Opções 3D** abre o menu de controles, recolhido por
+padrão. **Visão da câmera** permite olhar a cena pela perspectiva das câmeras
+calibradas; **Navegação livre** restaura a vista anterior. Os IDs antigos 6–8
+passaram a 7–9; as matrizes foram preservadas. As câmeras 5 e 6 não têm calibração
+neste conjunto. Veja os [controles do World3D](docs/world3d.md#controles-e-visão-da-câmera).
 
 As páginas World3D reúnem objetos publicados por vários serviços no mesmo tópico.
 Cada mensagem substitui o quadro anterior da origem associada, para que mudanças

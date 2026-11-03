@@ -10,9 +10,9 @@ Os NPZ originais foram copiados sem alterar os valores.
 | `calibrations/calib_rt2.npz` | 2 | 4 × 4 | 2.899 B |
 | `calibrations/calib_rt3.npz` | 3 | 4 × 4 | 2.898 B |
 | `calibrations/calib_rt4.npz` | 4 | 4 × 4 | 2.898 B |
-| `calibrations/calib_rt6.npz` | 6 | 3 × 4 | 2.254 B |
 | `calibrations/calib_rt7.npz` | 7 | 3 × 4 | 2.254 B |
 | `calibrations/calib_rt8.npz` | 8 | 3 × 4 | 2.254 B |
+| `calibrations/calib_rt9.npz` | 9 | 3 × 4 | 2.254 B |
 | `map_B3A1.npz` | — | 4 contornos XYZ; coordenadas em metros, Z = 0 | 15.974 B |
 
 As sete calibrações totalizam 18.353 B; o mapa ocupa 15.974 B. Os hashes abaixo
@@ -23,16 +23,18 @@ identificam os bytes dos arquivos usados na cena JSON.
 b09f118bb3d1aa2597ccf76a33b96822407ef0f2c27e90d21b6e5fd12afd2a69  calibrations/calib_rt2.npz
 2fa5576485c03eecf4b230b9a4f77935aee76afe4ebc742b32cf64aba386035d  calibrations/calib_rt3.npz
 7fb8509c0b2e397bd54b59aeca040b4414fca0617a0a0c76badff7a6f57d4cc0  calibrations/calib_rt4.npz
-4bd05bf7625d1ba190ac6e7c92b6bdfc5ee3a8ca28a3cd27d8859e87ec279eea  calibrations/calib_rt6.npz
-b251d70fe125d45c7ed889aa14cdf318bef96ca00e873ba3eb769bd101fe1e1c  calibrations/calib_rt7.npz
-d60fd36515ed940a416ec48b497e97017e9a17bf8a600ae0dcb754e2e65b8ca5  calibrations/calib_rt8.npz
+4bd05bf7625d1ba190ac6e7c92b6bdfc5ee3a8ca28a3cd27d8859e87ec279eea  calibrations/calib_rt7.npz
+b251d70fe125d45c7ed889aa14cdf318bef96ca00e873ba3eb769bd101fe1e1c  calibrations/calib_rt8.npz
+d60fd36515ed940a416ec48b497e97017e9a17bf8a600ae0dcb754e2e65b8ca5  calibrations/calib_rt9.npz
 cae880921baebbf8f13495aaddaf3603e0f2e2b8e4afe0f9b110d1e25d14abb0  map_B3A1.npz
 ```
 
 `rt` transforma pontos do mundo para o sistema da câmera. A posição usada no
 viewer é `-Rᵀt`; todas as câmeras ficam no referencial calibrado Z-up. O mapa é
 usado diretamente nesse mesmo referencial, sem deslocamento ou redimensionamento.
-A câmera 5 não tem calibração neste conjunto.
+As câmeras 5 e 6 não têm calibração neste conjunto. Os IDs antigos 6, 7 e 8
+passaram a 7, 8 e 9 após a inclusão da nova câmera 6. Apenas os nomes e IDs
+mudaram; os bytes dos NPZ e suas matrizes foram preservados.
 
 O modelo sintético usado com esses dados foi incluído em
 [`is_viewer/web/static/models/labsea.glb`](../../is_viewer/web/static/models/labsea.glb).

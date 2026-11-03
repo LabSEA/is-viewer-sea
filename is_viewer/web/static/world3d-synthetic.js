@@ -22,6 +22,9 @@ const options = {
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#e7ecf1");
 const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 1000);
+let perspective = null;
+let calibratedCameras = [];
+const cameraSelector = document.querySelector("#camera-view");
 camera.up.set(0, 0, 1);
 camera.position.set(14, -16, 11);
 
@@ -143,6 +146,10 @@ function addMap(polygons) {
 }
 
 function fitScene() {
+  if (perspective) {
+    cameraSelector.value = "";
+    changeCameraView();
+  }
   const bounds = new THREE.Box3();
   if (laboratory.visible && labObject) bounds.expandByObject(labObject);
   if (cameraGroup.visible) bounds.expandByObject(cameraGroup);
@@ -175,8 +182,10 @@ function updateLabels() {
     const point = item.position.clone().project(camera);
     item.label.hidden = point.z < -1 || point.z > 1 || Math.abs(point.x) > 1 || Math.abs(point.y) > 1;
     if (!item.label.hidden) {
-      item.label.style.left = `${((point.x + 1) / 2) * width}px`;
-      item.label.style.top = `${((1 - point.y) / 2) * height}px`;
+      const viewport = perspective ? perspective.viewport(width, height) :
+        { x: 0, y: 0, width, height };
+      item.label.style.left = `${viewport.x + ((point.x + 1) / 2) * viewport.width}px`;
+      item.label.style.top = `${viewport.y + ((1 - point.y) / 2) * viewport.height}px`;
     }
   }
 }
@@ -187,12 +196,62 @@ function resize() {
   renderer.setSize(width, height);
   camera.aspect = width / height;
   camera.updateProjectionMatrix();
+  if (perspective) applyCameraPerspective();
 }
+
+function applyCameraPerspective() {
+  const { position, right, up, forward } = perspective.view;
+  camera.position.set(...position);
+  const basis = new THREE.Matrix4().makeBasis(
+    new THREE.Vector3(...right),
+    new THREE.Vector3(...up),
+    new THREE.Vector3(...forward).negate(),
+  );
+  camera.quaternion.setFromRotationMatrix(basis);
+  camera.near = 0.05;
+  camera.far = 1000;
+  const k = perspective.intrinsics;
+  const { width, height } = perspective.size;
+  const near = camera.near;
+  camera.projectionMatrix.makePerspective(
+    -k[0][2] * near / k[0][0], (width - k[0][2]) * near / k[0][0],
+    k[1][2] * near / k[1][1], -(height - k[1][2]) * near / k[1][1],
+    near, camera.far,
+  );
+  camera.projectionMatrix.elements[4] = -2 * k[0][1] / width;
+  camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+  camera.updateMatrixWorld();
+}
+
+function changeCameraView() {
+  const selected = calibratedCameras.find((item) => String(item.id) === cameraSelector.value);
+  if (selected) {
+    if (!perspective) controls.saveState();
+    perspective = new window.CameraPerspective(selected);
+    controls.enabled = false;
+    applyCameraPerspective();
+  } else {
+    perspective = null;
+    controls.enabled = true;
+    camera.up.set(0, 0, 1);
+    controls.reset();
+    resize();
+  }
+}
+cameraSelector.addEventListener("change", changeCameraView);
 window.addEventListener("resize", resize);
 resize();
 applyVisibility();
 renderer.setAnimationLoop(() => {
-  controls.update();
+  if (!perspective) controls.update();
+  // Limita a imagem à proporção calibrada, sem esticar o campo de visão.
+  renderer.setViewport(0, 0, view.clientWidth, view.clientHeight);
+  renderer.clear();
+  if (perspective) {
+    const viewport = perspective.viewport(view.clientWidth, view.clientHeight);
+    renderer.setViewport(viewport.x, viewport.y, viewport.width, viewport.height);
+  }
+  renderer.autoClear = false;
   renderer.render(scene, camera);
   updateLabels();
 });
@@ -201,6 +260,8 @@ async function loadScene() {
   const response = await fetch("/static/world3d-scene.json");
   if (!response.ok) throw Error(`Calibrações indisponíveis: HTTP ${response.status}`);
   const data = await response.json();
+  calibratedCameras = data.cameras;
+  window.populateCameraViews(calibratedCameras);
   for (const item of data.cameras) addCameraMarker(item);
   addMap(data.map.polygons);
   applyVisibility();
@@ -222,7 +283,7 @@ async function loadScene() {
   });
   laboratory.add(labObject);
   applyVisibility();
-  fitScene();
+  if (!perspective) fitScene();
   modelStatus.textContent = "Laboratório carregado · metros · Z para cima";
 }
 
@@ -256,9 +317,9 @@ function renderPeople(objects) {
 }
 
 function updatePeople(line) {
+  worldStatus.textContent = "";
   const objects = annotations.update(JSON.parse(line));
   renderPeople(objects);
-  worldStatus.textContent = `${objects.length} objeto(s) · leitura às ${new Date().toLocaleTimeString("pt-BR")}`;
 }
 
 setInterval(() => {
@@ -266,14 +327,13 @@ setInterval(() => {
   const active = annotations.objects();
   if (annotations.sources.size !== before) {
     renderPeople(active);
-    worldStatus.textContent = `${active.length} objeto(s) · fontes inativas removidas`;
   }
 }, 250);
 
 async function readAnnotations() {
   const response = await fetch(view.dataset.source);
   if (!response.ok) throw Error(`HTTP ${response.status}`);
-  worldStatus.textContent = "Conectado · aguardando anotações…";
+  worldStatus.textContent = "";
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";

@@ -1,7 +1,7 @@
 # World3D: tópicos, navegação, mapa e câmeras
 
 Abra `/MeuServico.World3D` ou `/world3d/MeuServico.World3D`. Qualquer prefixo
-terminado em `.World3D` abre o visualizador automaticamente. O campo no topo
+terminado em `.World3D` abre o visualizador automaticamente. O campo em **Opções 3D**
 permite trocar o tópico. Informe um nome concreto: o `*` da descrição representa
 qualquer nome, não uma assinatura simultânea de todos os tópicos do broker.
 As rotas antigas continuam funcionando, inclusive `/world3d/`, que preserva
@@ -31,11 +31,26 @@ publicações repetidas. A rota `/ObjectAnnotations/<topic>` não aplica esse fi
 de visualização. Mesmo com a origem declarada, os desenhos expiram se a publicação
 parar.
 
+## Controles e visão da câmera
+
+O botão discreto **Opções 3D** abre os controles. O painel começa fechado e só
+abre quando acionado; clique fora dele ou pressione Escape para fechar. Não há
+contagem de objetos nem horário de leitura no painel. Isso também se aplica ao
+LabSEA sintético.
+
+Em **Visão da câmera**, selecione uma das câmeras calibradas (1–4 e 7–9) para
+olhar a cena 3D pela posição e orientação dela. O campo de visão usa `nK`, a
+matriz intrínseca sem distorção, e mantém a proporção da imagem original.
+Esta é a cena 3D renderizada, sem vídeo real e sem distorção de lente. A pose é
+estática e não acompanha PTZ. Na visão calibrada, girar, deslocar e usar zoom
+ficam desativados; escolha **Navegação livre** para restaurar a vista anterior.
+**Enquadrar** volta à navegação livre e ajusta a cena.
+
 - Arrastar com botão esquerdo: girar ao redor do ponto de interesse.
 - Arrastar com a roda/botão central pressionado: deslocar o ponto de vista.
 - Girar a roda: aproximar/afastar.
 - **Enquadrar**: ajustar a visão às câmeras e ao mapa visíveis.
-- **Mapa + câmeras 6–8**: mostrar os quatro contornos do mapa e as câmeras extras.
+- **Mapa + câmeras 7–9**: mostrar os quatro contornos do mapa e as câmeras extras.
 
 As câmeras 1–4 aparecem por padrão. Os marcadores indicam posição e direção
 óptica da calibração; não acompanham movimento PTZ em tempo real. As posições
@@ -44,10 +59,15 @@ O mapa é desenhado no referencial original, sem deslocamento ou mudança de esc
 
 ## Dados incluídos e atualização
 
-`data/world3d/` guarda os NPZ originais das calibrações 1–4 e 6–8 e o mapa
+`data/world3d/` guarda os NPZ das calibrações 1–4 e 7–9 e o mapa
 `map_B3A1.npz`, com um inventário e hashes em seu README. O JSON registra os
 mesmos hashes e acompanha o pacote/Docker. O servidor não precisa acessar
 Downloads ou o projeto de simulação em tempo de execução.
+
+Após a inclusão da nova câmera 6, as antigas câmeras 6, 7 e 8 passaram a 7, 8 e 9.
+Os arquivos foram renomeados com seus novos IDs, sem mudar suas matrizes ou hashes.
+As câmeras 1–5 mantêm os IDs; as câmeras 5 e 6 não têm calibração neste conjunto.
+O tópico padrão de anotações permanece `SkeletonDetector.3D.Annotations`.
 
 Para atualizar os dados a partir dos originais:
 
@@ -61,7 +81,7 @@ versionado em `data/world3d/map_B3A1.npz`. O servidor não recebe nem executa
 pickle; o navegador recebe apenas JSON numérico. Após atualizar,
 reconstrua a imagem Docker se aplicável e recarregue a página.
 
-A integração do ambiente sintético ainda não foi implementada. Veja o
+Para a integração do ambiente sintético, veja o
 [inventário dos NPZ](../data/world3d/README.md) e [análise do GLB](labsea-glb.md).
 
 ## Página de calibração
@@ -69,12 +89,12 @@ A integração do ambiente sintético ainda não foi implementada. Veja o
 Abra `/calib` para comparar as posições e direções de quatro câmeras no plano
 XY. Selecione uma linha ou marcador para abrir `/calib/<id>`, com as matrizes
 intrínsecas e extrínsecas, distorção da lente, ROI e hash do NPZ. O seletor
-permite navegar pelas sete câmeras; **Incluir mapa e câmeras 6–8** enquadra o
+permite navegar pelas sete câmeras; **Incluir mapa e câmeras 7–9** enquadra o
 entorno junto com o mapa.
 
 `K` é a matriz intrínseca original; `nK` é a matriz usada com imagens sem
 distorção. `rt` transforma do mundo para a câmera e `rt⁻¹` faz o caminho inverso.
-O formato original de `rt` (4×4 nas câmeras 1–4; 3×4 nas câmeras 6–8) é
+O formato original de `rt` (4×4 nas câmeras 1–4; 3×4 nas câmeras 7–9) é
 preservado. Tabela e detalhes mostram a posição no mundo e o eixo óptico frontal.
 
 Na página `/camera/<id>`, **Sobrepor 3D** usa essas mesmas extrínsecas para

@@ -12,6 +12,12 @@ const sceneStatus = document.querySelector("#scene-status");
 let target = [0, 0, 0];
 let dragMode = null;
 let lastPointer = [0, 0];
+let perspective = null;
+const cameraSelector = document.querySelector("#camera-view");
+cameraSelector.addEventListener("change", () => {
+  const camera = scene.cameras.find((item) => String(item.id) === cameraSelector.value);
+  perspective = camera ? new window.CameraPerspective(camera) : null;
+});
 
 const skeletonLinks = window.IS_SKELETON_LINKS;
 
@@ -30,6 +36,7 @@ addEventListener("resize", resize);
 resize();
 
 canvas.onpointerdown = (event) => {
+  if (perspective) return;
   if (![0, 1].includes(event.button)) return;
   event.preventDefault();
   dragMode = event.button === 1 ? "pan" : "orbit";
@@ -62,6 +69,7 @@ canvas.onpointermove = (event) => {
 };
 canvas.onwheel = (event) => {
   event.preventDefault();
+  if (perspective) return;
   distance *= Math.exp(event.deltaY * 0.001);
   distance = Math.max(2, Math.min(500, distance));
 };
@@ -75,6 +83,8 @@ canvas.onlostpointercapture = () => {
 };
 
 function fitScene() {
+  perspective = null;
+  cameraSelector.value = "";
   const bounds = scene.bounds();
   target = bounds.min.map((value, axis) => (value + bounds.max[axis]) / 2);
   const radius = Math.hypot(...subtract(bounds.max, bounds.min)) / 2;
@@ -107,7 +117,10 @@ document.querySelector("#world-topic").oninput = (event) =>
   event.target.setCustomValidity("");
 scene
   .load()
-  .then(fitScene)
+  .then(() => {
+    window.populateCameraViews(scene.cameras);
+    fitScene();
+  })
   .catch((error) => {
     sceneStatus.textContent = error.message;
   });
@@ -131,6 +144,7 @@ function normalize(vector) {
 }
 
 function cameraView() {
+  if (perspective) return perspective.view;
   const position = [
     target[0] + distance * Math.cos(elevation) * Math.cos(yaw),
     target[1] + distance * Math.cos(elevation) * Math.sin(yaw),
@@ -144,6 +158,7 @@ function cameraView() {
 
 // Projeta metros no espaço 3D em pixels do canvas, com perspectiva.
 function project(point, view) {
+  if (perspective) return perspective.project(point, innerWidth, innerHeight);
   const relative = subtract(point, view.position);
   const depth = dot(relative, view.forward);
   if (depth <= 0.05) return null;
@@ -232,6 +247,13 @@ function draw() {
   const view = cameraView();
   context.fillStyle = "#f4f5f7";
   context.fillRect(0, 0, innerWidth, innerHeight);
+  context.save();
+  if (perspective) {
+    const viewport = perspective.viewport(innerWidth, innerHeight);
+    context.beginPath();
+    context.rect(viewport.x, viewport.y, viewport.width, viewport.height);
+    context.clip();
+  }
   drawGrid(view);
   scene.draw(view, {
     line: drawLine,
@@ -239,9 +261,11 @@ function draw() {
     marker: drawCameraMarker,
   });
   drawPeople(view);
+  context.restore();
   context.fillStyle = "#475569";
   context.fillText(
-    `Grade: 1 m | distância ${distance.toFixed(1)} m | centro: ${target.map((value) => value.toFixed(1)).join(", ")} m`,
+    perspective ? `Visão da câmera ${perspective.camera.id} · calibração estática` :
+      `Grade: 1 m | distância ${distance.toFixed(1)} m | centro: ${target.map((value) => value.toFixed(1)).join(", ")} m`,
     16,
     innerHeight - 16,
   );
@@ -249,6 +273,7 @@ function draw() {
 }
 
 function updatePeople(line) {
+  worldStatus.textContent = "";
   const value = JSON.parse(line);
   people = annotations.update(value).map((object) => ({
     id: object.id,
@@ -264,7 +289,6 @@ function updatePeople(line) {
       ]),
     ),
   }));
-  worldStatus.textContent = `${people.length} objeto(s) · leitura às ${new Date().toLocaleTimeString("pt-BR")}`;
 }
 
 setInterval(() => {
@@ -281,13 +305,12 @@ setInterval(() => {
       ]]),
     ),
   }));
-  worldStatus.textContent = `${people.length} objeto(s) · fontes inativas removidas`;
 }, 250);
 
 async function readAnnotations() {
   const response = await fetch(canvas.dataset.source);
   if (!response.ok) throw Error("HTTP " + response.status);
-  worldStatus.textContent = "Conectado — aguardando anotações…";
+  worldStatus.textContent = "";
   const reader = response.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";

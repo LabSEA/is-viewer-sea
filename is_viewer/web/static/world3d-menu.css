@@ -1,0 +1,39 @@
+#world-menu {
+  position: fixed;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+}
+#world-menu > summary {
+  width: fit-content;
+  padding: 7px 10px;
+  border: 1px solid #94a3b8;
+  border-radius: 6px;
+  background: #ffffffeb;
+  cursor: pointer;
+  font-size: 13px;
+  user-select: none;
+}
+#world-menu > header {
+  position: static;
+  width: min(700px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 72px);
+  margin-top: 6px;
+  overflow: auto;
+  border-radius: 8px;
+}
+.camera-view-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+#camera-view {
+  font: inherit;
+  max-width: 100%;
+  padding: 5px;
+}
+output:empty {
+  display: none;
+}

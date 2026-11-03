@@ -85,6 +85,12 @@ class RouteTests(unittest.TestCase):
             404,
         )
 
+    def test_calibration_pages_use_new_camera_ids(self):
+        for camera_id in (1, 2, 3, 4, 7, 8, 9):
+            self.assertEqual(self.client.get(f"/calib/{camera_id}").status_code, 200)
+        for camera_id in (5, 6):
+            self.assertEqual(self.client.get(f"/calib/{camera_id}").status_code, 404)
+
     def test_history_validation_happens_before_subscription(self):
         for history in ("0", "101", "abc"):
             response = self.client.get("/Struct/Some.Topic?history=" + history)
@@ -205,7 +211,7 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         scene = response.json()
         self.assertEqual(
-            [camera["id"] for camera in scene["cameras"]], [1, 2, 3, 4, 6, 7, 8]
+            [camera["id"] for camera in scene["cameras"]], [1, 2, 3, 4, 7, 8, 9]
         )
         self.assertEqual(len(scene["map"]["polygons"]), 4)
 

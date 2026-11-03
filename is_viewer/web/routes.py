@@ -38,7 +38,7 @@ async def calibration_overview():
 
 @router.get("/calib/{camera_id}")
 async def camera_calibration(camera_id: int):
-    if camera_id not in (1, 2, 3, 4, 6, 7, 8):
+    if camera_id not in (1, 2, 3, 4, 7, 8, 9):
         raise HTTPException(status_code=404, detail="calibration not found")
     return HTMLResponse(calibration_html(camera_id))
 

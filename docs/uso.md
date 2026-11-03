@@ -44,7 +44,7 @@ intrínseca correspondente, sem perder o fluxo de anotações. Na imagem corrigi
 as coordenadas projetadas são deslocadas pela origem do ROI para permanecerem
 alinhadas com o recorte.
 
-Os controles aparecem para as câmeras com calibração incluída (1–4 e 6–8).
+Os controles aparecem para as câmeras com calibração incluída (1–4 e 7–9).
 As matrizes foram importadas dos NPZ em `data/world3d/calibrations/`; o servidor
 lê o JSON numérico gerado por `scripts/import_world3d.py`. A projeção usa a pose
 registrada na calibração e pode deixar de alinhar após movimentar o PTZ. Imagem
@@ -78,7 +78,7 @@ bounding boxes de dois cantos ou quatro vértices. O `label` aparece junto ao ob
 Por padrão, as coordenadas são pixels na resolução indicada em
 `ObjectAnnotations.resolution`. Se o produtor usa valores entre 0 e 1, selecione
 **0–1**. Quando `resolution` não está presente, usa-se a resolução da calibração
-(1280 × 720 para as câmeras 6–8). A opção **Sem distorção** transforma também os
+(1280 × 720 para as câmeras 7–9). A opção **Sem distorção** transforma também os
 pontos e os vértices para a imagem corrigida e recortada. Os desenhos expiram
 após 3 segundos sem publicação. A sobreposição 2D pode ser usada junto com a 3D.
 Ela também funciona em câmeras sem calibração cadastrada, sobre a imagem original.
@@ -205,8 +205,15 @@ com `objects`, `keypoints` e posições tridimensionais.
 - Use a roda do mouse para aproximar ou afastar.
 - Marque ou desmarque X, Y e Z para controlar os eixos visíveis.
 
+Abra **Opções 3D** para acessar esses controles. O menu começa recolhido e fecha
+por Escape ou clique fora. Em **Visão da câmera**, escolha uma câmera calibrada
+para olhar a cena 3D pela perspectiva dela. **Navegação livre** restaura a vista
+anterior. A visão usa calibração estática, sem vídeo real ou acompanhamento PTZ.
+As calibrações disponíveis são 1–4 e 7–9; as antigas 6–8 foram renumeradas para
+7–9 após a inclusão da nova câmera 6. As câmeras 5 e 6 não têm calibração incluída.
+
 Tópicos terminados em `.World3D` também abrem diretamente em `/<topic>`.
-A opção **Mapa + câmeras 6–8** adiciona o mapa ao cenário; as câmeras 1–4
+A opção **Mapa + câmeras 7–9** adiciona o mapa ao cenário; as câmeras 1–4
 já aparecem por padrão. Veja o [guia World3D](world3d.md).
 
 A grade representa intervalos de 1 metro. A visualização pressupõe coordenadas

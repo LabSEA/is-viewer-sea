@@ -212,3 +212,9 @@ posição gera HTTP 409, em vez de exibir zeros fictícios.
 `world3d-scene.js` desenha mapa e marcadores a partir de `world3d-scene.json`.
 `world3d.js` administra navegação e anotações ao vivo. O importador offline em
 `scripts/import_world3d.py` faz a conversão NPZ → JSON. Veja [World3D](world3d.md).
+
+Os dois visualizadores usam `camera-perspective.js` para a base da câmera
+calibrada, a proporção da imagem e o seletor de perspectiva. A visão usa `nK`,
+sem distorção ou recorte de ROI. No canvas 2D os pontos são projetados diretamente;
+no Three.js a mesma base e intrínsecas definem a câmera e sua matriz de projeção.
+O menu **Opções 3D** usa `<details>` fechado por padrão e `world3d-menu.css`.
